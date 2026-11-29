@@ -3,7 +3,7 @@
 Public research page: static editorial evidence and native HTML disclosure only.
 """
 from html import escape
-from localization import LANGUAGE_DROPDOWN_CSS, language_dropdown
+from localization import LANGUAGE_DROPDOWN_CSS, language_dropdown, sponsor_cta
 
 ORIGIN = "https://tag.rocsi.eu"
 REPO = "https://github.com/ROCSI-eu/Telemetry-Attestation-Gateway"
@@ -431,7 +431,7 @@ def journal_header(lang, suffix, article=False):
             f'<a href="{target}">{escape(label)}</a>{language_dropdown(lang, suffix, "r-lang")}</div></header>')
 
 
-def journal_footer(lang):
+def journal_footer(lang, *, sponsorship=False):
     ro = lang == "ro"
     affiliation = ("TAG este o inițiativă de cercetare a Inițiativei Române pentru Spațiul Cibernetic."
                    if ro else "TAG is a research initiative of the Romanian Cyber Space Initiative.")
@@ -443,7 +443,8 @@ def journal_footer(lang):
             f'<div><strong>{escape(affiliation)}</strong><p>{escape(detail)}</p></div>'
             f'<a class="r-secondary" href="https://rocsi.eu/{lang}">{escape(label)}</a></div>'
             f'<a href="{REPO}">{escape(c["github"])}</a><p>{escape(c["foot"])}</p>'
-            '<p>EXPERIMENTAL · SYNTHETIC_ONLY · A0_SYNTHETIC · NOT VALIDATION OR PRODUCTION AUTHORIZATION</p></footer>')
+            + (sponsor_cta(lang) if sponsorship else "")
+            + '<p>EXPERIMENTAL · SYNTHETIC_ONLY · A0_SYNTHETIC · NOT VALIDATION OR PRODUCTION AUTHORIZATION</p></footer>')
 
 
 def journal_metrics(journal, groups, lang):
@@ -544,7 +545,7 @@ def research_page(journal, scenarios, verifier, lang):
 <section class="r-section" id="findings"><h2>{e(c["findings"])}</h2><p class="r-section-intro">{e(c["intro"])}</p>{render_theme_findings(groups, lang)}</section>
 <section class="r-section" id="demonstrations"><h2>{e(c["demos"])}</h2><p class="r-section-intro">{e(c["demo_intro"])}</p><aside class="r-feature"><h3>{e(c["record"])}</h3><p>{e(recorded)}</p><p>{e(c["record_limit"])}</p></aside>{"".join(demos)}</section>
 <section class="r-section" id="next"><h2>{e(c["next"])}</h2><div class="r-questions"><h3>{journal_icon("question")}<span>{e(question["title"])}</span></h3><p>{e(question["description"])}</p></div></section></main>
-{journal_footer(lang)}</div></body></html>'''
+{journal_footer(lang, sponsorship=True)}</div></body></html>'''
 
 
 def render_engineering_progress(item: dict, lang: str) -> str:

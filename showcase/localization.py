@@ -474,6 +474,22 @@ RO_TEXT.update({'The Demonstration': 'Demonstrația',
                                                                                                                  'proiect de cercetare '
                                                                                                                  'ROCSI.'})
 
+SPONSOR_URL = "https://github.com/sponsors/ROCSI-eu"
+SPONSOR_COPY = {
+    "en": ("Support TAG research",
+           "Voluntary contributions support open research, documentation and maintenance. They do not guarantee technology validation, scientific results or access to restricted artifacts."),
+    "ro": ("Susține cercetarea TAG",
+           "Contribuțiile voluntare susțin cercetarea deschisă, documentația și mentenanța. Nu garantează validarea tehnologiei, rezultate științifice sau acces la artefacte restricționate."),
+}
+RO_TEXT.update(dict(zip(SPONSOR_COPY["en"], SPONSOR_COPY["ro"])))
+
+
+def sponsor_cta(lang: str) -> str:
+    label, detail = SPONSOR_COPY[lang]
+    return (f'<p><a href="{SPONSOR_URL}">{escape(label)}</a></p>'
+            f'<p>{escape(detail)}</p>')
+
+
 RO_ARIA = {
     "Scope and limitations of synthetic evidence": "Domeniul și limitele dovezilor sintetice",
     "Independent evidence status": "Starea independentă a dovezilor",
