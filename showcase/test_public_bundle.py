@@ -191,7 +191,7 @@ class PublicUXTests(unittest.TestCase):
                               'evidence-results.json', 'authentic-evidence.json',
                               'fetch(', 'operator-panel', 'private speed:', 'data-token'):
                 self.assertNotIn(forbidden, page)
-            self.assertEqual(page.count('https://github.com/'), 1)
+            self.assertEqual(page.count('https://github.com/'), 2)
             self.assertIn('prefers-reduced-motion:reduce', page)
             self.assertIn('EXPERIMENTAL', page)
             self.assertIn('SYNTHETIC ONLY' if page == self.en else 'DOAR DATE SINTETICE', page)
@@ -214,7 +214,7 @@ class PublicUXTests(unittest.TestCase):
                 self.assertIn(language_dropdown(lang, suffix, "r-lang"), article)
                 self.assertEqual(article.count('class="r-lang locale-dropdown"'), 1)
 
-    def test_navigation_all_anchors_resolve_and_one_github_link(self):
+    def test_navigation_all_anchors_resolve_and_exact_github_links(self):
         for page in (self.ro, self.en):
             parsed = PageLinks()
             parsed.feed(page)
@@ -222,10 +222,24 @@ class PublicUXTests(unittest.TestCase):
                 self.assertTrue(href)
                 if href.startswith('#'):
                     self.assertIn(href[1:], parsed.ids)
-            self.assertEqual(len([v for v in parsed.hrefs if v.startswith('https://github.com/')]), 1)
+            self.assertCountEqual([v for v in parsed.hrefs if v.startswith('https://github.com/')],
+                                  ['https://github.com/ROCSI-eu/Telemetry-Attestation-Gateway',
+                                   'https://github.com/sponsors/ROCSI-eu'])
             self.assertEqual(page.count('href="#demonstration"'), 2)
             self.assertNotIn('href="#mission-control"', page)
             self.assertNotIn('href="#research"', page)
+
+    def test_sponsorship_is_static_localized_and_scoped(self):
+        from localization import SPONSOR_URL, SPONSOR_COPY
+        for lang, home, index in (("ro", self.ro, self.research_ro),
+                                  ("en", self.en, self.research_en)):
+            label, detail = SPONSOR_COPY[lang]
+            for page in (home, index):
+                self.assertEqual(page.count(f'href="{SPONSOR_URL}"'), 1)
+                self.assertIn(label, page)
+                self.assertIn(detail, page)
+            for article in (self.folder / lang / "research").glob("*/index.html"):
+                self.assertNotIn(SPONSOR_URL, article.read_text(encoding="utf-8"))
 
     def test_concise_public_illustration_copy(self):
         for lang, page, index, lead, caption in (

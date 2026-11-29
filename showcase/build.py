@@ -19,7 +19,7 @@ import re
 import struct
 import zlib
 
-from localization import localize_404, romanian_html, social_metadata
+from localization import SPONSOR_URL, localize_404, romanian_html, social_metadata, sponsor_cta
 from visual_refresh import redesign_public_html, simplify_public_html
 from research_module import research_page, article_page, ATLAS_THEMES, ATLAS_KINDS, ATLAS_MODES, OVERVIEW_CSS, render_overview_progress
 
@@ -33,6 +33,7 @@ PUBLIC_REFERENCE_URLS = frozenset({
     "https://rocsi.eu/en",
     "https://rocsi.eu/en/contact",
     "https://github.com/ROCSI-eu/Telemetry-Attestation-Gateway",
+    SPONSOR_URL,
 })
 VERIFIER = ROOT / "experiments/web-console-v0/authentic-evidence.json"
 LABELS = [
@@ -304,6 +305,7 @@ def public_html(source: str) -> str:
         "external fonts or proof jobs. The browser does not independently verify proofs.",
     )
     html = simplify_public_html(redesign_public_html(html))
+    html = replace_once(html, '</footer>', sponsor_cta('en') + '</footer>')
     forbidden = (
         "operator-panel", "operator-token", "operator-run", "operator-capabilities",
         "initializeOperator", "OPERATOR_KEYS", "X-TAG-Local-Token",
